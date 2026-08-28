@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Adhkar Counter</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#22262d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adhkar Counter">
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --card:#ffffff;
+    --text:#1c1c1c;
+    --muted:#6b6b64;
+    --accent:#1f6f4a;
+    --accent-soft:#e4efe8;
+    --border:#e2ded4;
+    --tap-bg:#22262d;
+    --tap-bg-active:#14171b;
+    --tap-text:#f7f5f0;
+    --danger:#a3402f;
+  }
+  [data-theme="dark"]{
+    --bg:#101216;
+    --card:#191c22;
+    --text:#f2f0ea;
+    --muted:#9a9a92;
+    --accent:#43b17f;
+    --accent-soft:#1c2c24;
+    --border:#2a2e36;
+    --tap-bg:#20242b;
+    --tap-bg-active:#0d0f12;
+    --tap-text:#f7f5f0;
+    --danger:#e0715c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overscroll-behavior:none;
+    touch-action:manipulation;
+  }
+  body{
+    padding:14px 14px 40px;
+    max-width:520px;margin:0 auto;
+    -webkit-user-select:none;user-select:none;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:12px;
+  }
+  header h1{
+    font-size:19px;margin:0;font-weight:700;letter-spacing:.2px;
+  }
+  .last-completed{
+    font-size:12.5px;color:var(--muted);margin:-4px 0 12px;min-height:16px;
+  }
+  #sequenceButtons button{
+    background:var(--accent-soft);border:1px solid var(--border);
+    color:var(--accent);font-weight:600;
+  }
+  .sequence-banner{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--accent-soft);border:1px solid var(--accent);
+    border-radius:12px;padding:10px 14px;margin-bottom:12px;
+    font-size:13.5px;color:var(--accent);font-weight:600;
+  }
+  .sequence-banner button{
+    background:transparent;border:1px solid var(--accent);color:var(--accent);
+    border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;
+  }
+  #themeToggle{
+    background:var(--card);border:1px solid var(--border);
+    color:var(--text);border-radius:20px;padding:8px 14px;
+    font-size:14px;cursor:pointer;
+  }
+  select{
+    width:100%;padding:12px 14px;font-size:15px;border-radius:12px;
+    border:1px solid var(--border);background:var(--card);color:var(--text);
+    margin-bottom:14px;-webkit-appearance:none;appearance:none;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:16px;padding:18px 16px;margin-bottom:14px;
+    text-align:center;
+  }
+  #quranNote{
+    font-size:12.5px;color:var(--accent);background:var(--accent-soft);
+    border-radius:10px;padding:8px 10px;margin-bottom:12px;line-height:1.4;
+  }
+  #arabicText{
+    direction:rtl;font-family:"Noto Naskh Arabic","Traditional Arabic","Scheherazade New",serif;
+    line-height:1.9;margin:0 0 10px;word-wrap:break-word;
+  }
+  #translitText{
+    font-style:italic;color:var(--muted);font-size:14.5px;margin:0 0 8px;line-height:1.5;
+  }
+  #meaningText{
+    font-size:14.5px;color:var(--text);margin:0 0 6px;line-height:1.5;
+  }
+  #sourceNote{
+    font-size:12px;color:var(--muted);margin-top:8px;
+  }
+  .counter-wrap{text-align:center;margin:6px 0 10px;}
+  #counterDisplay{
+    font-size:56px;font-weight:800;line-height:1;letter-spacing:.5px;
+  }
+  #completeLabel{
+    color:var(--accent);font-weight:700;font-size:15px;margin-top:4px;min-height:20px;
+  }
+  .progress-track{
+    width:100%;height:10px;background:var(--accent-soft);
+    border-radius:6px;overflow:hidden;margin-top:10px;
+  }
+  .progress-fill{
+    height:100%;background:var(--accent);width:0%;
+    transition:width .2s ease;
+  }
+  #tapBtn{
+    width:100%;padding:34px 10px;font-size:22px;font-weight:700;
+    background:var(--tap-bg);color:var(--tap-text);border:none;
+    border-radius:20px;margin:14px 0 10px;cursor:pointer;
+    touch-action:manipulation;letter-spacing:.5px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  #tapBtn:active{background:var(--tap-bg-active);transform:scale(0.98);}
+  #tapBtn:disabled{opacity:.55;}
+  .row{display:flex;gap:10px;margin-bottom:10px;}
+  .row button{
+    flex:1;padding:12px 6px;font-size:14px;border-radius:12px;
+    border:1px solid var(--border);background:var(--card);color:var(--text);
+    cursor:pointer;
+  }
+  .row button.danger{color:var(--danger);}
+  .navrow button{font-weight:600;}
+  .navrow button:disabled{opacity:.4;}
+  .section-title{
+    font-size:13px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--muted);margin:18px 2px 8px;
+  }
+  .target-line{font-size:14px;margin-bottom:8px;color:var(--muted);}
+  .target-line b{color:var(--text);}
+  .quick-targets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+  .quick-targets button{
+    padding:8px 12px;border-radius:10px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);font-size:13.5px;cursor:pointer;
+  }
+  .quick-targets button.active{
+    background:var(--accent);color:#fff;border-color:var(--accent);
+  }
+  #customTargetWrap{display:none;gap:8px;margin-bottom:6px;}
+  #customTargetWrap input{
+    flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);font-size:14px;
+  }
+  #customTargetWrap button{
+    padding:9px 14px;border-radius:10px;border:none;background:var(--accent);
+    color:#fff;font-size:14px;cursor:pointer;
+  }
+  details{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:4px 14px;margin-top:16px;
+  }
+  summary{
+    padding:12px 0;font-weight:700;font-size:15px;cursor:pointer;list-style:none;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary:after{content:'▾';float:right;color:var(--muted);}
+  details[open] summary:after{content:'▴';}
+  .setting-row{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 0;border-top:1px solid var(--border);font-size:14.5px;gap:10px;
+  }
+  .switch{
+    position:relative;width:44px;height:26px;flex:none;
+  }
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{
+    position:absolute;inset:0;background:var(--border);border-radius:20px;
+    transition:.2s;cursor:pointer;
+  }
+  .slider:before{
+    content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;
+    background:#fff;border-radius:50%;transition:.2s;
+  }
+  input:checked + .slider{background:var(--accent);}
+  input:checked + .slider:before{transform:translateX(18px);}
+  .segmented{display:flex;gap:6px;flex-wrap:wrap;}
+  .segmented button{
+    padding:7px 10px;font-size:13px;border-radius:9px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);cursor:pointer;
+  }
+  .segmented button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .fontsize-row .segmented button{width:38px;font-weight:700;}
+  footer{
+    text-align:center;font-size:11.5px;color:var(--muted);margin-top:22px;line-height:1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Adhkar Counter</h1>
+  <button id="themeToggle" type="button">🌙 Dark</button>
+</header>
+
+<div id="lastCompleted" class="last-completed"></div>
+
+<div class="row" id="sequenceButtons">
+  <button id="startMorning" type="button">▶ Morning Adhkar</button>
+  <button id="startEvening" type="button">▶ Evening Adhkar</button>
+</div>
+<div id="sequenceBanner" class="sequence-banner" style="display:none;">
+  <span id="sequenceLabel"></span>
+  <button id="exitSequence" type="button">Exit</button>
+</div>
+
+<select id="dhikrSelect" aria-label="Select dhikr"></select>
+
+<div class="card" id="mainCard">
+  <div id="quranNote" style="display:none;"></div>
+  <p id="arabicText" style="font-size:34px;"></p>
+  <p id="translitText"></p>
+  <p id="meaningText"></p>
+  <div id="sourceNote"></div>
+</div>
+
+<div class="counter-wrap">
+  <div id="counterDisplay">0 / 0</div>
+  <div id="completeLabel"></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<button id="tapBtn" type="button">TAP</button>
+
+<div class="row">
+  <button id="minusBtn" type="button">−1</button>
+  <button id="resetBtn" type="button" class="danger">Reset</button>
+</div>
+<div class="row navrow">
+  <button id="prevBtn" type="button">◀ Previous</button>
+  <button id="nextBtn" type="button">Next ▶</button>
+</div>
+
+<div class="section-title">Target</div>
+<div class="target-line">Target: <b id="targetNumber">0</b></div>
+<div class="quick-targets" id="quickTargets"></div>
+<div id="customTargetWrap">
+  <input type="number" id="customTargetInput" min="1" placeholder="Custom target">
+  <button id="customTargetSet" type="button">Set</button>
+</div>
+
+<details id="settingsPanel">
+  <summary>Settings</summary>
+
+  <div class="setting-row">
+    <span>Auto-advance</span>
+    <label class="switch"><input type="checkbox" id="autoAdvanceToggle"><span class="slider"></span></label>
+  </div>
+  <div class="setting-row">
+    <span>Vibration</span>
+    <label class="switch"><input type="checkbox" id="vibrationToggle"><span class="slider"></span></label>
+  </div>
+  <div class="setting-row">
+    <span>Completion sound</span>
+    <label class="switch"><input type="checkbox" id="soundToggle"><span class="slider"></span></label>
+  </div>
+  <div class="setting-row">
+    <span>Keep screen awake</span>
+    <label class="switch"><input type="checkbox" id="wakeLockToggle"><span class="slider"></span></label>
+  </div>
+
+  <div class="setting-row" style="display:block;">
+    <span>Display</span>
+    <div class="segmented" id="displayModeSeg" style="margin-top:8px;">
+      <button data-mode="full" type="button">Arabic + translit + meaning</button>
+      <button data-mode="notrans" type="button">Arabic + transliteration</button>
+      <button data-mode="arabiconly" type="button">Arabic only</button>
+    </div>
+  </div>
+
+  <div class="setting-row fontsize-row">
+    <span>Arabic text size</span>
+    <div class="segmented">
+      <button id="fontMinus" type="button">A−</button>
+      <button id="fontPlus" type="button">A+</button>
+    </div>
+  </div>
+</details>
+
+<footer>
+  Counts are shown as either an established count (from an authentic report) or a suggested target where no specific number is prescribed. Please verify wording and rulings with a qualified source — this app is an aid, not a substitute for scholarly guidance.
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Dhikr Data ---------------- */
+const GROUPS = [
+{ name:"Qur'an", items:[
+  { id:"ayat-kursi", title:"Ayat al-Kursi",
+    arabic:"اللَّهُ لَا إِلَـٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+    translit:"Allahu la ilaha illa huwal-hayyul-qayyum. La ta'khudhuhu sinatun wa la nawm. Lahu ma fis-samawati wa ma fil-ard. Man dhal-ladhi yashfa'u 'indahu illa bi-idhnih. Ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi shay'im-min 'ilmihi illa bima sha'. Wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifdhuhuma, wa huwal-'aliyyul-'adhim.",
+    meaning:"Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who can intercede with Him except by His permission? He knows what is before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Kursi extends over the heavens and the earth, and preserving them tires Him not. He is the Most High, the Most Great. (Qur'an 2:255)",
+    quran:true, count:1, established:true,
+    source:"Recited once after each obligatory prayer is reported to be a means of entering Paradise (Sunan an-Nasa'i)." },
+  { id:"ikhlas", title:"Surah Al-Ikhlas",
+    arabic:"قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾",
+    translit:"Qul huwa Allahu ahad. Allahus-samad. Lam yalid wa lam yulad. Wa lam yakun lahu kufuwan ahad.",
+    meaning:"Say, He is Allah, [who is] One, Allah, the Eternal Refuge. He neither begets nor is born, nor is there to Him any equivalent.",
+    quran:true, count:3, established:true,
+    source:"Reciting it three times is reported to be equivalent in reward to completing the Qur'an once (Sahih al-Bukhari)." },
+  { id:"falaq", title:"Surah Al-Falaq",
+    arabic:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾",
+    translit:"Qul a'udhu bi Rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharrin-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.",
+    meaning:"Say, I seek refuge in the Lord of daybreak, from the evil of that which He created, from the evil of darkness when it settles, from the evil of the blowers in knots, and from the evil of an envier when he envies.",
+    quran:true, count:3, established:true,
+    source:"Recited three times, morning and evening, alongside Al-Ikhlas and An-Nas (Abu Dawud, at-Tirmidhi)." },
+  { id:"nas", title:"Surah An-Nas",
+    arabic:"قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَـٰهِ النَّاسِ ﴿٣﴾ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾",
+    translit:"Qul a'udhu bi Rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
+    meaning:"Say, I seek refuge in the Lord of mankind, the Sovereign of mankind, the God of mankind, from the evil of the retreating whisperer who whispers into the breasts of mankind, from among the jinn and mankind.",
+    quran:true, count:3, established:true,
+    source:"Recited three times, morning and evening, alongside Al-Ikhlas and Al-Falaq (Abu Dawud, at-Tirmidhi)." },
+  { id:"rabbana-atina", title:"Rabbana Atina",
+    arabic:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+    translit:"Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina 'adhaban-nar.",
+    meaning:"Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire. (Qur'an 2:201)",
+    quran:true, count:1, established:false, source:"" }
+]},
+{ name:"Morning Adhkar", items:[
+  { id:"asbahna", title:"Asbahna wa Asbahal-Mulku Lillah",
+    arabic:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَـٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَـٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَـٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ",
+    translit:"Asbahna wa asbahal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhal-yawmi wa khayra ma ba'dah, wa a'udhu bika min sharri ma fi hadhal-yawmi wa sharri ma ba'dah.",
+    meaning:"We have entered the morning, and with it all dominion belongs to Allah. Praise is to Allah. There is no deity but Allah alone, without partner; to Him belongs dominion and praise, and He is over all things omnipotent. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it.",
+    count:1, established:true, source:"Said once each morning (Sahih Muslim)." },
+  { id:"raditu", title:"Raditu Billahi Rabban",
+    arabic:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+    translit:"Raditu billahi Rabban, wa bil-Islami dinan, wa bi-Muhammadin salla Allahu 'alayhi wa sallama Nabiyyan.",
+    meaning:"I am pleased with Allah as a Lord, Islam as a religion, and Muhammad ﷺ as a Prophet.",
+    count:3, established:true, source:"Whoever says this three times morning and evening, Allah will please him on the Day of Judgment (at-Tirmidhi)." }
+]},
+{ name:"Evening Adhkar", items:[
+  { id:"amsayna", title:"Amsayna wa Amsal-Mulku Lillah",
+    arabic:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَـٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَـٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَـٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا",
+    translit:"Amsayna wa amsal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhihil-laylati wa khayra ma ba'daha, wa a'udhu bika min sharri ma fi hadhihil-laylati wa sharri ma ba'daha.",
+    meaning:"We have entered the evening, and with it all dominion belongs to Allah. Praise is to Allah. There is no deity but Allah alone, without partner; to Him belongs dominion and praise, and He is over all things omnipotent. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it.",
+    count:1, established:true, source:"The evening counterpart of Asbahna, said once each evening (Sahih Muslim)." }
+]},
+{ name:"Protection", items:[
+  { id:"bismillah-protection", title:"Bismillahilladhi La Yadurru",
+    arabic:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+    translit:"Bismillahil-ladhi la yadurru ma'as-mihi shay'un fil-ardi wa la fis-sama'i wa huwas-Sami'ul-'Alim.",
+    meaning:"In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.",
+    count:3, established:true, source:"Whoever says this three times morning and evening, nothing will harm him (Abu Dawud, at-Tirmidhi)." },
+  { id:"dua-anxiety-debt", title:"Dua for protection from anxiety/debt",
+    arabic:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ",
+    translit:"Allahumma inni a'udhu bika minal-hammi wal-hazan, wal-'ajzi wal-kasal, wal-bukhli wal-jubn, wa dala'id-dayni wa ghalabatir-rijal.",
+    meaning:"O Allah, I seek refuge in You from anxiety and grief, from incapacity and laziness, from cowardice and miserliness, and from being overcome by debt and overpowered by men. (Sahih al-Bukhari)",
+    count:1, established:false, source:"" }
+]},
+{ name:"Tawhid", items:[
+  { id:"tawhid", title:"La Ilaha Illallah Wahdahu La Sharika Lah",
+    arabic:"لَا إِلَـٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+    translit:"La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir.",
+    meaning:"There is no deity but Allah alone, without partner; to Him belongs dominion and to Him belongs praise, and He is over all things omnipotent.",
+    count:100, established:true, source:"Said 100 times a day: reward equal to freeing ten slaves, 100 good deeds, 100 sins erased, and protection from Shaytan that day (Sahih al-Bukhari and Sahih Muslim)." }
+]},
+{ name:"Tasbih", items:[
+  { id:"subhanallahi-wa-bihamdih", title:"Subhanallahi wa Bihamdih",
+    arabic:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    translit:"Subhan Allahi wa bihamdih.",
+    meaning:"Glory be to Allah and praise Him.",
+    count:100, established:true, source:"Whoever says this 100 times a day will have their sins forgiven, even if like the foam of the sea (Sahih al-Bukhari and Sahih Muslim)." },
+  { id:"subhanallah", title:"Subhanallah",
+    arabic:"سُبْحَانَ اللَّهِ", translit:"Subhan Allah.", meaning:"Glory be to Allah.",
+    count:33, established:true, source:"Part of the Tasbih of Fatimah, recited after each prayer (Sahih al-Bukhari and Sahih Muslim)." },
+  { id:"alhamdulillah", title:"Alhamdulillah",
+    arabic:"الْحَمْدُ لِلَّهِ", translit:"Alhamdulillah.", meaning:"All praise is due to Allah.",
+    count:33, established:true, source:"Part of the Tasbih of Fatimah, recited after each prayer (Sahih al-Bukhari and Sahih Muslim)." },
+  { id:"allahu-akbar", title:"Allahu Akbar",
+    arabic:"اللَّهُ أَكْبَرُ", translit:"Allahu Akbar.", meaning:"Allah is the Greatest.",
+    count:34, established:true, source:"Completes the Tasbih of Fatimah (33+33+34 = 100), recited after each prayer (Sahih al-Bukhari and Sahih Muslim)." },
+  { id:"la-hawla", title:"La Hawla wa La Quwwata Illa Billah",
+    arabic:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
+    translit:"La hawla wa la quwwata illa billah.",
+    meaning:"There is no power and no strength except with Allah.",
+    count:10, established:false, source:"Described as a treasure of Paradise (Sahih al-Bukhari and Sahih Muslim); no specific repetition count is established." }
+]},
+{ name:"Istighfar", items:[
+  { id:"astaghfirullah", title:"Astaghfirullah wa Atubu Ilayh",
+    arabic:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+    translit:"Astaghfirullaha wa atubu ilayh.",
+    meaning:"I seek the forgiveness of Allah and turn to Him in repentance.",
+    count:100, established:true, source:"The Prophet ﷺ used to seek Allah's forgiveness 100 times a day (Sahih Muslim)." },
+  { id:"sayyid-istighfar", title:"Sayyid al-Istighfar",
+    arabic:"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَـٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    translit:"Allahumma anta Rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bini'matika 'alayya, wa abu'u bidhanbi faghfir li fa innahu la yaghfirudh-dhunuba illa ant.",
+    meaning:"O Allah, You are my Lord, there is no deity but You. You created me and I am Your servant, and I am faithful to Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me, and I acknowledge my sin, so forgive me, for none forgives sins except You.",
+    count:1, established:true, source:"The best supplication for forgiveness, recited once, morning and evening (Sahih al-Bukhari)." }
+]},
+{ name:"Dua", items:[
+  { id:"dua-afiyah", title:"Afiyah",
+    arabic:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ",
+    translit:"Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah.",
+    meaning:"O Allah, I ask You for pardon and well-being in this world and the Hereafter. (Sunan Ibn Majah, Sunan Abi Dawud)",
+    count:1, established:false, source:"" },
+  { id:"dua-guidance-piety", title:"Guidance and Piety",
+    arabic:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَىٰ وَالتُّقَىٰ وَالْعَفَافَ وَالْغِنَىٰ",
+    translit:"Allahumma inni as'alukal-huda wat-tuqa wal-'afafa wal-ghina.",
+    meaning:"O Allah, I ask You for guidance, piety, chastity, and self-sufficiency. (Sahih Muslim)",
+    count:1, established:false, source:"" },
+  { id:"dua-increase-knowledge", title:"Increase Me in Knowledge",
+    arabic:"رَبِّ زِدْنِي عِلْمًا",
+    translit:"Rabbi zidni 'ilma.",
+    meaning:"My Lord, increase me in knowledge. (Qur'an 20:114)",
+    quran:true, count:1, established:false, source:"" }
+]},
+{ name:"After Fajr", items:[
+  { id:"after-fajr-knowledge", title:"Beneficial Knowledge and Provision",
+    arabic:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+    translit:"Allahumma inni as'aluka 'ilman nafi'an, wa rizqan tayyiban, wa 'amalan mutaqabbala.",
+    meaning:"O Allah, I ask You for beneficial knowledge, good provision, and accepted deeds.",
+    count:1, established:true, source:"The Prophet ﷺ used to say this after the Fajr prayer (Sunan Ibn Majah)." }
+]}
+];
+
+const FLAT = [];
+GROUPS.forEach(g => g.items.forEach(it => { it.group = g.name; FLAT.push(it); }));
+const byId = {}; FLAT.forEach(it => byId[it.id] = it);
+
+/* Fixed sequences for the Morning/Evening Adhkar quick-start buttons. */
+const MORNING_SEQUENCE = ["asbahna","raditu","bismillah-protection","dua-anxiety-debt"];
+const EVENING_SEQUENCE = ["amsayna","raditu","bismillah-protection","ikhlas","falaq","nas","sayyid-istighfar"];
+
+/* ---------------- State ---------------- */
+const STORE_KEY = "fajrDhikrCounterState";
+function defaultState(){
+  return {
+    currentId: FLAT[0].id,
+    counts: {},
+    targets: {},
+    lastCompleted: null,
+    settings: {
+      autoAdvance:false, vibration:true, sound:true, wakeLock:false,
+      displayMode:"full", fontSize:34, theme:"light"
+    }
+  };
+}
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const d = defaultState();
+    return {
+      currentId: parsed.currentId && byId[parsed.currentId] ? parsed.currentId : d.currentId,
+      counts: parsed.counts || {},
+      targets: parsed.targets || {},
+      lastCompleted: parsed.lastCompleted || null,
+      settings: Object.assign(d.settings, parsed.settings || {})
+    };
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+/* Runtime-only (not persisted) sequence-mode tracking. */
+let sequenceQueue = null;   // array of ids, or null when not in a sequence
+let sequenceLabel = "";     // "Morning Adhkar" / "Evening Adhkar"
+let sequenceIndex = 0;
+
+/* ---------------- DOM refs ---------------- */
+const $ = id => document.getElementById(id);
+const dhikrSelect = $("dhikrSelect");
+const arabicText = $("arabicText");
+const translitText = $("translitText");
+const meaningText = $("meaningText");
+const quranNote = $("quranNote");
+const sourceNote = $("sourceNote");
+const counterDisplay = $("counterDisplay");
+const completeLabel = $("completeLabel");
+const progressFill = $("progressFill");
+const tapBtn = $("tapBtn");
+const minusBtn = $("minusBtn");
+const resetBtn = $("resetBtn");
+const prevBtn = $("prevBtn");
+const nextBtn = $("nextBtn");
+const targetNumber = $("targetNumber");
+const quickTargets = $("quickTargets");
+const customTargetWrap = $("customTargetWrap");
+const customTargetInput = $("customTargetInput");
+const customTargetSet = $("customTargetSet");
+const themeToggle = $("themeToggle");
+const lastCompletedEl = $("lastCompleted");
+const startMorningBtn = $("startMorning");
+const startEveningBtn = $("startEvening");
+const sequenceBanner = $("sequenceBanner");
+const sequenceLabelEl = $("sequenceLabel");
+const exitSequenceBtn = $("exitSequence");
+
+/* ---------------- Build select ---------------- */
+GROUPS.forEach(g => {
+  const og = document.createElement("optgroup");
+  og.label = g.name;
+  g.items.forEach(it => {
+    const opt = document.createElement("option");
+    opt.value = it.id; opt.textContent = it.title;
+    og.appendChild(opt);
+  });
+  dhikrSelect.appendChild(og);
+});
+
+/* ---------------- Helpers ---------------- */
+function currentItem(){ return byId[state.currentId]; }
+function getCount(id){ return state.counts[id] || 0; }
+function setCount(id, v){ state.counts[id] = v; }
+function getTarget(id){
+  if(state.targets[id]) return state.targets[id];
+  return byId[id].count;
+}
+function flatIndex(id){ return FLAT.findIndex(it => it.id === id); }
+
+const QUICK = [1,3,7,10,33,100];
+
+function render(){
+  const it = currentItem();
+  dhikrSelect.value = it.id;
+
+  const mode = state.settings.displayMode;
+  arabicText.textContent = it.arabic;
+  arabicText.style.fontSize = state.settings.fontSize + "px";
+  translitText.textContent = it.translit;
+  meaningText.textContent = it.meaning;
+  translitText.style.display = (mode === "arabiconly") ? "none" : "block";
+  meaningText.style.display = (mode === "full") ? "block" : "none";
+
+  if(it.quran){
+    quranNote.style.display = "block";
+    quranNote.textContent = "Recite the complete surah/verse — the Arabic above is the full text, not merely a label.";
+  } else {
+    quranNote.style.display = "none";
+  }
+
+  if(mode !== "arabiconly" && it.source){
+    sourceNote.style.display = "block";
+    sourceNote.textContent = (it.established ? "Established count — " : "") + it.source;
+  } else {
+    sourceNote.style.display = "none";
+    sourceNote.textContent = "";
+  }
+
+  const count = getCount(it.id);
+  const target = getTarget(it.id);
+  counterDisplay.textContent = count + " / " + target;
+  targetNumber.textContent = target;
+  const pct = target > 0 ? Math.min(100, (count/target)*100) : 0;
+  progressFill.style.width = pct + "%";
+
+  const complete = count >= target && target > 0;
+  completeLabel.textContent = complete ? "Complete" : (it.established ? "" : "Suggested target — not a prescribed count");
+  tapBtn.disabled = complete;
+  tapBtn.textContent = complete ? "Complete ✓" : "TAP";
+
+  // quick target buttons
+  quickTargets.innerHTML = "";
+  QUICK.forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = n;
+    if(getTarget(it.id) === n) b.classList.add("active");
+    b.addEventListener("click", () => applyTarget(n));
+    quickTargets.appendChild(b);
+  });
+  const customBtn = document.createElement("button");
+  customBtn.type = "button"; customBtn.textContent = "Custom";
+  if(!QUICK.includes(getTarget(it.id))) customBtn.classList.add("active");
+  customBtn.addEventListener("click", () => {
+    customTargetWrap.style.display = customTargetWrap.style.display === "flex" ? "none" : "flex";
+    customTargetInput.value = getTarget(it.id);
+  });
+  quickTargets.appendChild(customBtn);
+
+  if(sequenceQueue){
+    prevBtn.disabled = sequenceIndex === 0;
+    nextBtn.disabled = sequenceIndex === sequenceQueue.length - 1;
+    sequenceBanner.style.display = "flex";
+    sequenceLabelEl.textContent = sequenceLabel + " • " + (sequenceIndex+1) + " of " + sequenceQueue.length;
+    startMorningBtn.parentElement.style.display = "none";
+  } else {
+    prevBtn.disabled = flatIndex(it.id) === 0;
+    nextBtn.disabled = flatIndex(it.id) === FLAT.length - 1;
+    sequenceBanner.style.display = "none";
+    startMorningBtn.parentElement.style.display = "flex";
+  }
+
+  if(state.lastCompleted){
+    const d = new Date(state.lastCompleted.ts);
+    const timeStr = d.toLocaleDateString(undefined,{month:"short", day:"numeric"}) + ", " +
+      d.toLocaleTimeString(undefined,{hour:"numeric", minute:"2-digit"});
+    lastCompletedEl.textContent = "Last completed: " + state.lastCompleted.title + " — " + timeStr;
+  } else {
+    lastCompletedEl.textContent = "";
+  }
+
+  saveState();
+}
+
+function applyTarget(n){
+  const it = currentItem();
+  state.targets[it.id] = n;
+  if(getCount(it.id) > n) setCount(it.id, n);
+  customTargetWrap.style.display = "none";
+  render();
+}
+
+/* ---------------- Actions ---------------- */
+function vibrate(pattern){
+  if(state.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
+}
+
+let audioCtx = null;
+function playBeep(){
+  if(!state.settings.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.36);
+  }catch(e){}
+}
+
+function tap(){
+  const it = currentItem();
+  const count = getCount(it.id);
+  const target = getTarget(it.id);
+  if(count >= target) return;
+  const newCount = count + 1;
+  setCount(it.id, newCount);
+  vibrate(15);
+  if(newCount >= target){
+    vibrate([40,30,40]);
+    playBeep();
+    state.lastCompleted = { id: it.id, title: it.title, ts: Date.now() };
+    render();
+
+    if(sequenceQueue){
+      if(sequenceIndex < sequenceQueue.length - 1){
+        setTimeout(() => {
+          sequenceIndex += 1;
+          const nextId = sequenceQueue[sequenceIndex];
+          setCount(nextId, 0);
+          state.currentId = nextId;
+          render();
+        }, 1000);
+      } else {
+        setTimeout(() => { exitSequence(); }, 1200);
+      }
+    } else if(state.settings.autoAdvance){
+      const idx = flatIndex(it.id);
+      if(idx < FLAT.length - 1){
+        setTimeout(() => {
+          const nextItem = FLAT[idx+1];
+          setCount(nextItem.id, 0);
+          state.currentId = nextItem.id;
+          render();
+        }, 1000);
+      }
+    }
+  } else {
+    render();
+  }
+}
+
+function decrement(){
+  const it = currentItem();
+  const count = getCount(it.id);
+  setCount(it.id, Math.max(0, count - 1));
+  render();
+}
+
+function resetCurrent(){
+  setCount(currentItem().id, 0);
+  render();
+}
+
+function goNext(){
+  if(sequenceQueue){
+    if(sequenceIndex < sequenceQueue.length - 1){
+      sequenceIndex += 1;
+      state.currentId = sequenceQueue[sequenceIndex];
+      render();
+    }
+    return;
+  }
+  const idx = flatIndex(currentItem().id);
+  if(idx < FLAT.length - 1){ state.currentId = FLAT[idx+1].id; render(); }
+}
+function goPrev(){
+  if(sequenceQueue){
+    if(sequenceIndex > 0){
+      sequenceIndex -= 1;
+      state.currentId = sequenceQueue[sequenceIndex];
+      render();
+    }
+    return;
+  }
+  const idx = flatIndex(currentItem().id);
+  if(idx > 0){ state.currentId = FLAT[idx-1].id; render(); }
+}
+
+/* ---------------- Sequence mode (Morning / Evening Adhkar) ---------------- */
+function startSequence(ids, label){
+  sequenceQueue = ids.slice();
+  sequenceLabel = label;
+  sequenceIndex = 0;
+  setCount(sequenceQueue[0], 0);
+  state.currentId = sequenceQueue[0];
+  render();
+}
+function exitSequence(){
+  sequenceQueue = null;
+  sequenceLabel = "";
+  sequenceIndex = 0;
+  render();
+}
+
+/* ---------------- Event wiring ---------------- */
+dhikrSelect.addEventListener("change", () => {
+  if(sequenceQueue) exitSequence(); // manually picking a dhikr leaves the guided sequence
+  state.currentId = dhikrSelect.value;
+  render();
+});
+
+startMorningBtn.addEventListener("click", () => startSequence(MORNING_SEQUENCE, "Morning Adhkar"));
+startEveningBtn.addEventListener("click", () => startSequence(EVENING_SEQUENCE, "Evening Adhkar"));
+exitSequenceBtn.addEventListener("click", exitSequence);
+
+let tapHandledByTouch = false;
+tapBtn.addEventListener("touchend", e => {
+  e.preventDefault();
+  tapHandledByTouch = true;
+  tap();
+  setTimeout(() => { tapHandledByTouch = false; }, 400);
+}, { passive:false });
+tapBtn.addEventListener("click", () => {
+  if(tapHandledByTouch) return;
+  tap();
+});
+minusBtn.addEventListener("click", decrement);
+resetBtn.addEventListener("click", resetCurrent);
+prevBtn.addEventListener("click", goPrev);
+nextBtn.addEventListener("click", goNext);
+customTargetSet.addEventListener("click", () => {
+  const v = parseInt(customTargetInput.value, 10);
+  if(v && v > 0) applyTarget(v);
+});
+
+document.addEventListener("keydown", e => {
+  if(e.code === "Space"){ e.preventDefault(); tap(); }
+  else if(e.code === "ArrowLeft"){ e.preventDefault(); goPrev(); }
+  else if(e.code === "ArrowRight"){ e.preventDefault(); goNext(); }
+});
+
+/* Swipe navigation */
+let touchStartX = 0, touchStartY = 0;
+document.body.addEventListener("touchstart", e => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, { passive:true });
+document.body.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  const dy = e.changedTouches[0].screenY - touchStartY;
+  if(Math.abs(dx) > 60 && Math.abs(dy) < 60){
+    if(dx < 0) goNext(); else goPrev();
+  }
+}, { passive:true });
+
+/* ---------------- Settings wiring ---------------- */
+function syncSettingsUI(){
+  $("autoAdvanceToggle").checked = state.settings.autoAdvance;
+  $("vibrationToggle").checked = state.settings.vibration;
+  $("soundToggle").checked = state.settings.sound;
+  $("wakeLockToggle").checked = state.settings.wakeLock;
+  document.querySelectorAll("#displayModeSeg button").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === state.settings.displayMode);
+  });
+  themeToggle.textContent = state.settings.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  document.documentElement.setAttribute("data-theme", state.settings.theme);
+}
+
+$("autoAdvanceToggle").addEventListener("change", e => { state.settings.autoAdvance = e.target.checked; saveState(); });
+$("vibrationToggle").addEventListener("change", e => { state.settings.vibration = e.target.checked; saveState(); });
+$("soundToggle").addEventListener("change", e => { state.settings.sound = e.target.checked; saveState(); });
+$("wakeLockToggle").addEventListener("change", e => {
+  state.settings.wakeLock = e.target.checked; saveState();
+  if(e.target.checked) requestWakeLock(); else releaseWakeLock();
+});
+document.querySelectorAll("#displayModeSeg button").forEach(b => {
+  b.addEventListener("click", () => {
+    state.settings.displayMode = b.dataset.mode;
+    syncSettingsUI(); render();
+  });
+});
+$("fontMinus").addEventListener("click", () => {
+  state.settings.fontSize = Math.max(20, state.settings.fontSize - 4);
+  saveState(); render();
+});
+$("fontPlus").addEventListener("click", () => {
+  state.settings.fontSize = Math.min(60, state.settings.fontSize + 4);
+  saveState(); render();
+});
+themeToggle.addEventListener("click", () => {
+  state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+  saveState(); syncSettingsUI();
+});
+
+/* ---------------- Wake Lock ---------------- */
+let wakeLock = null;
+async function requestWakeLock(){
+  try{
+    if("wakeLock" in navigator){
+      wakeLock = await navigator.wakeLock.request("screen");
+    }
+  }catch(e){}
+}
+function releaseWakeLock(){
+  if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && state.settings.wakeLock) requestWakeLock();
+});
+
+/* ---------------- Init ---------------- */
+syncSettingsUI();
+render();
+if(state.settings.wakeLock) requestWakeLock();
+
+})();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

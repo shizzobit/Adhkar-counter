@@ -1,0 +1,16 @@
+{
+  "name": "Adhkar Counter",
+  "short_name": "Adhkar Counter",
+  "description": "A simple offline counter for Qur'an, morning and evening adhkar, tasbih, istighfar and dua.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101216",
+  "theme_color": "#22262d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
